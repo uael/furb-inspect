@@ -1,0 +1,8 @@
+title = "Reading the work"
+about = "What you open shows where you are: what a model thinks, what each name in a program holds, where a model made up a result, a text behind a link, and a line where you stopped reading."
+
+[settings.after]
+title = "Away before the line"
+type = "seconds"
+default = 60
+about = "How long you look elsewhere before a line shows what came since"
