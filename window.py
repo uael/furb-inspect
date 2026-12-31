@@ -1,4 +1,4 @@
-"""reader: what he reads of the work when he looks into it: what a model thinks, what a name in a program holds, where a model made something up, a text behind a link, and where he left off."""
+"""inspect: what he reads of the work when he looks into it: what a model thinks, what a name in a program holds, where a model made something up, and a text behind a link."""
 
 def texts(node):
   """Each paragraph of a widget."""
@@ -37,7 +37,7 @@ def program(below, a):
 
 # Where a model wrote what the world alone can say. kits/providers/ask.py ends its reply there with one of these lines.
 
-MADE_UP = re.compile(r"(?m)^(?:# furb ended this reply here|raise Refused\('(You have no tools)?)")
+MADE_UP = re.compile(r"(?m)^(?:# furb ended this reply here|raise Refused\('(?:(You have no tools)|This reply began with a result))")
 @draws("empty")
 def empty(below, a): return below() and not MADE_UP.search(a.code)
 @draws("programs")
@@ -51,7 +51,7 @@ known = {}
 def held(a):
   """What the names of a program that is over held, once that is written."""
   key_ = a.talk.id, a.name
-  if key_ not in known and a.end is not None and (got := look("reader", "held", *key_, every=3 if me.now - a.end < 20 else 1e9)): known[key_] = got
+  if key_ not in known and a.end is not None and (got := look(__name__, "held", *key_, every=3 if me.now - a.end < 20 else 1e9)): known[key_] = got
   return known.get(key_) or {"at": {}, "names": {}}
 def bound(a, n, by):
   """Who gave a name what it held at a line: the last that did it before, or on that line."""
@@ -115,11 +115,12 @@ def _(where):
   one("Reader").begins()
 
 class Reader(Page):
-  to = 0
+  to, beside, tools = 0, True, property(lambda self: ("o", *["esc"] * (len(reading.those) > 1)))
+  title = property(lambda self: (self.got() or {}).get("path", "").rpartition("/")[2] or "A file")
   def got(self):
     """The path and the text that the session gave, or why there is none."""
-    return look("reader", "text", reading.those[-1][0], view.talk.state.get("cwd") or me.folder) if reading.those else {"path": "", "why": "Nothing is open"}
-  def begins(self): self.skip, self.to = 0, reading.those[-1][1]; me.laid.pop("page Reader", None)
+    return look(__name__, "text", reading.those[-1][0], view.talk.state.get("cwd") or me.folder) if reading.those else {"path": "", "why": "Nothing is open"}
+  def begins(self): self.skip, self.to, self.led = 0, reading.those[-1][1], [me.now, ""]; me.laid.pop("page Reader", None)
   def lines(self): return self.got()["text"].rstrip("\n").expandtabs(4).split("\n")
   def head(self):
     got = self.got() or {}
@@ -145,28 +146,3 @@ class Reader(Page):
     reading.those = reading.those[:-1]
     if reading.those: self.begins()
     else: keys.on = ""
-
-# Where he stopped to read: when he comes back, a line stands above the first thing that came since.
-
-looked = state("looked", row=0, at=0.0, mark=0, since=0.0, away=True)  # the last row that he saw, and the one below which the line stands
-@on("focused")
-def _(here):
-  if not here: looked.at, looked.away, me.dirty = me.now, True, True
-left = {"": ""}  # when he went on from each session in this window, and under no name the one that he sees
-@on("view")
-def _(id): left[left[""]], left[""], looked.away = me.now, id, True
-@on("says")
-def _(said): looked.mark = 0  # who answers has read it
-def newer(one_, row_): return any((x.place if x.place < 1 << 60 else x.row) > row_ for x in (one_ if isinstance(one_, list) else [one_]))
-@draws("room")
-def room(below):
-  node, t = below(), view.talk
-  if node[0] != "f" or not t.come: return node
-  if me.focused and not state("place").key:  # he looks, and at the end of the page
-    at = max(looked.at, left.get(view.id, 0))
-    if looked.away and looked.row and me.now - at >= settings["after"] and any(newer(one_, looked.row) for one_ in page()): looked.mark, looked.since = looked.row, at
-    if looked.away or looked.row != t.last or me.now - looked.at >= 30: looked.row, looked.at, looked.away = t.last, me.now, False  # at each draw it would ask for the next one, without end
-  first = next((key_of(one_) for one_ in page() if newer(one_, looked.mark)), None) if looked.mark else None
-  for one_ in node[2]:
-    if one_[0] == first: one_[1] = column("", text((f"New since {clock(looked.since)} ", "accent"), rest=("─", "line"), left=2, inset=2), one_[1])
-  return node

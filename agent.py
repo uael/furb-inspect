@@ -1,4 +1,5 @@
-# reader: at the end of each program it writes down what its names hold, so a person who points at a name in it sees that
+# inspect: at the end of each program it writes down what its names hold, so a person who points at a name in it sees that
+import linecache
 _MAIN = vars(sys.modules["__main__"])
 _SECRET = re.compile(r"(?i)key|token|secret|passw|credential|cookie|auth")
 _KEYLIKE = re.compile(r"[^\s/]{25,}")  # a word of this length can be a key, and a person reads none so long
@@ -89,3 +90,8 @@ async def _ended(id, *_):
   me.binders |= {name: [id, lines[-1]] for name, lines in binds.items()}
   text = json.dumps({"at": {n: sorted(one for one in row if one[1] in held_) for n, row in at.items()}, "names": held_}, ensure_ascii=False)
   await bash('mkdir -p "$FURB_PROJECT/reader" && cat >> "$FURB_PROJECT/reader/$FURB_SESSION"', f"{id}\t{text}\n", ok=None)
+
+@on("begin")
+async def _ends(*_):
+  """A person points at the last 200 programs of a session, and at none of a session that rested for a month."""
+  await bash('cd "$FURB_PROJECT/reader" 2>/dev/null || exit 0; find . -type f -mtime +30 -delete; [ -f "$FURB_SESSION" ] && [ $(wc -l < "$FURB_SESSION") -gt 200 ] && tail -n 200 "$FURB_SESSION" > ".$FURB_SESSION" && mv ".$FURB_SESSION" "$FURB_SESSION"', ok=None)

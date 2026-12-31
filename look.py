@@ -1,4 +1,4 @@
-"""What the window of reader asks of the machine of the session."""
+"""What the window of inspect asks of the machine of the session."""
 import json, os
 
 def held(session, program):

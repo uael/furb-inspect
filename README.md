@@ -1,13 +1,29 @@
-# Reading the work, a kit of [furb](https://github.com/uael/furb2)
+# Inspect
 
-What an agent does, opened where you look: what a model thinks, what a name in a program holds, where a model made something up, the text behind a link, and where you stopped reading.
+Shows what the model thinks and what values its programs held. A row tells you when the model made up a result, and a link to a file opens in the window.
 
-To begin, type `/install uael/furb-reader`.
+<img src="window.webp" width="760" alt="A program of an agent, opened in the conversation. Below the line that sets the name prices stand its type, its value and its three parts, apple, bread and milk.">
 
-- While a model thinks, one row shows its last words and about how many tokens it wrote. A press opens all of it, and it stays above that program as long as the window stands.
-- Point at a name in an open program: you read its type, what it holds and which line set it. A press opens its parts. What is named like a key, a token or a password tells its type alone.
-- One row says where a model made up a result or called a tool that it does not have. furb cut it there.
-- A press on a link to a text shows it in the window, at the line that the link names. esc leads back, `o` opens it in its own program.
-- After a minute away, "New since 14:02" stands above what came meanwhile. `/config kits.reader.after` sets how long.
+It's a kit for [furb](https://github.com/uael/furb). In a session, type:
 
-`check.py` holds each of these five, each with a planted fault. In the folder of furb: `PYTHONPATH=check uv run -q --no-project -p 3.14 --with pyte python -B ~/.furb/home/kits/reader/check.py`
+```
+/install inspect
+```
+
+There is nothing to type. These four things show up while you work:
+
+**Thoughts:** while a model thinks, one row shows its last words. Click it to read everything.
+
+**Values:** open a program in the conversation and point at a name in it. You see its type, its value and the line that set it. Click to open its parts, or right-click to copy it.
+
+**Made-up results:** a model sometimes writes the result of a command itself, or calls a tool that it doesn't have. furb cuts the reply there, and a row says so.
+
+**Files:** click a link to a text file to read it in the window, at the line that the link names. `esc` goes back, and `o` opens the file in its own program.
+
+## Limits
+
+- Values are there once a program has finished, and only for its own names, not for those inside a function.
+- You see up to 12 parts of a value, three levels deep.
+- A name such as `key`, `token` or `password` shows its type and never its value.
+- Values are kept for the last 200 programs of a session. Thoughts are gone when you close the window.
+- A file over 400 kB, or one that isn't text, doesn't open.
