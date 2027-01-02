@@ -16,7 +16,7 @@ There is nothing to type. These four things show up while you work:
 
 **Values:** open a program in the conversation and point at a name in it. You see its type, its value and the line that set it. Click to open its parts, or right-click to copy it.
 
-**Made-up results:** a model sometimes writes the result of a command itself, or calls a tool that it doesn't have. furb cuts the reply there, and a row says so.
+**Made-up results:** a model sometimes writes the result of a command itself, or calls a tool that it doesn't have. furb cuts the reply there. When nothing before it could run, a row says so.
 
 **Files:** click a link to a text file to read it in the window, at the line that the link names. `esc` goes back, and `o` opens the file in its own program.
 

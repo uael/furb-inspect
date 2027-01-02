@@ -2,7 +2,7 @@
 import pathlib, re
 from play import prove, root
 
-MADE_UP = re.findall(r'"((?:# furb ended|raise Refused)[^"]*)"', (root / "kits/providers/ask.py").read_text())  # each line with which furb ends what a model made up
+MADE_UP = re.findall(r'"(raise Refused[^"]*)"', (root / "kits/providers/ask.py").read_text())  # each line that furb puts in the place of a reply that is made up
 GO = "type go\nkey enter\nsee/20 Done\n"
 FILES = r"""$ mkdir -p src docs && for n in $(seq 1 3000); do echo "fn row_$n() -> usize { $n } // the row $n"; done > src/log.rs && printf "# The door\n\nIt is red, see [the rows](../src/log.rs#L40).\n\n| Door | Color |\n|---|---|\n| front | red |\n" > docs/a.md
 model say("See [the log](src/log.rs:1200) and [the page](docs/a.md), or [a site](https://example.com/a.md).")
@@ -17,13 +17,13 @@ prove(str(pathlib.Path(__file__).parent), {
     + "press Ran echo hi\npoint door\nsee/9 door: dict of 3: {'color': 'hi', 'token': …\nsee set by line 1\npoint api_key\nsee api_key: str set by line 2\ngone sk-123\npress door\nsee parts list of 2: [1, 2]\npress list of 2\nsee 0 int 1", ('press("name"', 'press("none"')),
   "second-button": ("inspect window 9 | The second button on a name in a program copies it or what it held, and opens it\n" + PROGRAM + "open\n" + GO
     + "press Ran echo hi\npoint door\nsee/9 door: dict of 3\nmenu door\nsee Copy its name\nsee Copy what it held\npress Open it\nsee parts list of 2: [1, 2]", ('@menu("name")', '@menu("none")')),
-  "made-up": ("inspect window 9 | When a model made up a result, one row says so at that place\n" + "".join(f'model await bash("echo hi")\\n{line}\n' for line in MADE_UP[:2]) + "open 70x28\n"
-    "type one\nkey enter\nsee/20 The model called a tool that it does not have here.\nsee/20 The model made up a result here. furb cut it", ("# furb ended this reply here", "# none")),
-  "refuses": ("inspect window 9 | A program that refuses by itself is not called made up\nmodel raise Refused('the file is not there')\nmodel say('It is over')\nopen 70x28\ntype one\nkey enter\nsee/20 It is over\ngone The model made up", ("|This reply began with a result))", "|))")),
+  "made-up": ("inspect window 9 | When a reply was nothing but a made-up result or a call of a tool, one row says so at that place\n" + "".join(f'model # I look\\n{line}\n' for line in MADE_UP[:2]) + "open 70x28\n"
+    "type one\nkey enter\nsee/20 The model called a tool that it does not have here.\nsee/20 The model made up a result here. furb cut it", ("|A result comes from the world alone", "|none")),
+  "refuses": ("inspect window 9 | A program that refuses by itself, or that ran before a call of a tool was cut, is not called made up\nmodel raise Refused('the file is not there')\n" + f'model await bash("echo hi")\\n{MADE_UP[0]}\n' + "model say('It is over')\nopen 70x28\ntype one\nkey enter\nsee/20 It is over\ngone The model", ("|A result comes from the world alone)", "|)")),
   "ends": ("inspect real 9 | What a name held is there for the last 200 programs, and goes with a session that rested for a month\n"
     "model await bash('cd $FURB_PROJECT; mkdir -p reader; seq 1 300 | sed s/^/old/ >> reader/$FURB_SESSION; touch -t 202001010000 reader/gone')\\nsay('It is over')\nsay go\nholds/20 ls ../h/projects/*/reader/gone\n"
     "$ furb run main 'forget([], \"cut\")'\nholds/20 ! ls ../h/projects/*/reader/gone\nholds/20 [ $(cat ../h/projects/*/reader/* | grep -c old) -le 200 ]\nholds cat ../h/projects/*/reader/* | grep old300", ('@on("begin")', '@on("never")')),
-  "talked": ("inspect window 9 | What agents say to each other between two programs stands in one row with them\nbegin painter\nwait 1\nmodel await bash('echo one')\\nsay('Paint it red', 'painter')\\nprint('so')\nmodel say('It is over')\nopen 120x40\nwindow 1\npress main\n" + "type go\nkey enter\nsee/20 talked with painter\npress talked with painter\nsee/9 Paint it red\nwait 1\nsee talked with",
+  "talked": ("inspect window 9 | What agents say to each other between two programs stands in one row with them\nbegin painter\nwait 1\nmodel await bash('echo one')\\nsay('Paint it red', 'painter')\\nprint('so')\nmodel say('It is over')\nopen 120x40\nwindow 1\npress 2 sessions\npress main\n" + "type go\nkey enter\nsee/20 talked with painter\npress talked with painter\nsee/9 Paint it red\nwait 1\nsee talked with",
     ('isinstance(a, Act) and a.kind == "reply"', 'a.kind == "reply"')),
   "link": ("inspect window 9 | A link to a text opens whole in the window, and esc leads back\n" + FILES + "open 70x28\n" + GO
     + "press the log\nsee/9 the row 1200\nsee 3,000 lines\nkey esc\nsee a site\npress the page\nsee/9 front red\npress the rows\nsee/9 the row 40\nkey esc\nsee front red\nkey esc\nsee a site", ("if reading.those: self.begins()", "if None: self.begins()")),

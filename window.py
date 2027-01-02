@@ -35,14 +35,12 @@ def program(below, a):
   first = short(unmarked(said[:400]), max(8, me.width - 2 * edge() - 40))
   return column("", text(("Thought  ", "dim"), (tokens(said) if is_open(a, "thinks") else first, "faint"), lead=icon("open" if is_open(a, "thinks") else "folded"), cut=True, left=2, on=opens(a, "thinks")), whole(a, said), node)
 
-# Where a model wrote what the world alone can say. kits/providers/ask.py ends its reply there with one of these lines.
+# Where a reply was nothing but what the world alone can say. kits/providers/ask.py puts one of these lines in its place, below the words of the model as a comment.
 
-MADE_UP = re.compile(r"(?m)^(?:# furb ended this reply here|raise Refused\('(?:(You have no tools)|This reply began with a result))")
-@draws("empty")
-def empty(below, a): return below() and not MADE_UP.search(a.code)
+MADE_UP = re.compile(r"(?:#.*\n|\n)*raise Refused\('(?:(You have no tools)|A result comes from the world alone)")
 @draws("programs")
 def programs(below, those):
-  found = [m for a in those if isinstance(a, Act) and a.kind == "reply" and (m := MADE_UP.search(whole_code(a)))]
+  found = [m for a in those if isinstance(a, Act) and a.kind == "reply" and (m := MADE_UP.match(whole_code(a)))]
   return column(below(), *[text((f"The model {'called a tool that it does not have' if m[1] else 'made up a result'} here. furb cut it, and the agent goes on", "dim"), lead="  ", most=3, left=2) for m in found]) if found else below()
 
 # The names in a program. The agent wrote down what each one held when its program was over, and where it stands.
@@ -89,7 +87,7 @@ def line(below, a, n, row_):
   for name in dict.fromkeys(name for _, name in those["at"].get(str(n), ())):
     if is_open(a, f"{n} {name}"):
       said, parts, by = those["names"][name]
-      under += [text((name, "bold"), (f"  {said}", "dim"), lead="     ", right=(f"   {bound(a, n, by)}", "faint"), on=f"name {a.name} {n} {name}"), *inside_of(a, f"{n} {name}", parts, 7)]
+      under += [text((name, "bold"), (f"  {said}", "dim"), lead="     ", right=(f"   {bound(a, n, by)}", "faint"), cut=True, on=f"name {a.name} {n} {name}"), *inside_of(a, f"{n} {name}", parts, 7)]
   return [[p for p in made_ if p[0]], *under]
 def inside_of(a, path, parts, deep):
   """The parts of a value one below the other, of which each opens too."""
